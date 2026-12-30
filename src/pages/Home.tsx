@@ -16,16 +16,21 @@ const toMin = (time: string) => {
 export default function Home({ go }: { go: (t: string) => void }) {
   const tasks = useLiveQuery(() => db.tasks.toArray(), []) || [];
   const dayTxs = useLiveQuery(() => db.txs.where('date').equals(today()).toArray(), []) || [];
-  const skyDark = document.documentElement.getAttribute('data-time') === 'night';
+  const [now, setNow] = useState(() => new Date());
+  const skyDark = now.getHours() >= 18 || now.getHours() < 6;
 
-  // wallpaper siang/malam (pindahan dari SkyCard lama)
+  // Perbarui jam tanpa render berlebihan, dan sinkronkan wallpaper siang/malam.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     if (wallOn()) applyWallpaper(true);
     setTimeOfDay(skyDark);
   }, [skyDark]);
 
   const d = today();
-  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   const agenda = tasks
     .filter(t => occurs(t, d) && d >= t.date)
     .sort((a, b) => toMin(a.time) - toMin(b.time));
@@ -54,7 +59,7 @@ export default function Home({ go }: { go: (t: string) => void }) {
           </div>
         </div>
         <div className="clockBig">
-          <b>{new Date().toTimeString().slice(0, 5)}</b>
+          <b>{now.toTimeString().slice(0, 5)}</b>
         </div>
       </div>
 
