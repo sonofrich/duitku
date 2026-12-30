@@ -193,3 +193,45 @@ button {font-family:inherit}
   .qsItem {padding:12px 10px!important;gap:8px}
   .qsTxt b {font-size:12px!important}
 }
+
+
+/* Keep the new visual language consistent across legacy day/night themes. */
+html[data-time] body main section,
+html[data-theme] body main section,
+html[data-time] body main .card,
+html[data-theme] body main .card,
+html[data-time] body main .agendaCard,
+html[data-theme] body main .agendaCard,
+html[data-time] body main .qsItem,
+html[data-theme] body main .qsItem,
+html[data-time] body main .ntCard,
+html[data-theme] body main .ntCard,
+html[data-time] body main .setSec,
+html[data-theme] body main .setSec {
+  background:#fff!important;border-color:#e7ede9!important;color:#17221e!important;
+  box-shadow:0 3px 12px rgba(29,53,41,.035),0 14px 30px rgba(29,53,41,.025)!important;
+}
+html[data-time] .floatnav,html[data-theme] .floatnav {
+  background:rgba(255,255,255,.97)!important;border-color:#e8eeea!important;
+}
+html[data-time] .floatnav button,html[data-theme] .floatnav button {color:#929d96!important}
+html[data-time] .floatnav button.on,html[data-theme] .floatnav button.on {background:#eaf4ef!important;color:#147a58!important}
+.menuTop {padding-bottom:13px}
+.eyebrow {font-size:9px;letter-spacing:.17em;font-weight:800;color:#84948a}
+.menuTop p {margin:6px 0 0;font-size:12px;color:#849089}
+.menuGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menuGrid .menuTile {
+  min-width:0;min-height:126px;padding:15px!important;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;
+  border:1px solid #e6ede8!important;border-radius:17px!important;background:#fff!important;
+  color:#243229!important;box-shadow:0 3px 12px rgba(29,53,41,.035)!important;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.menuGrid .menuTile:active {transform:scale(.98)}
+.menuTileIcon {width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:#eaf4ef;color:#147a58}
+.menuTileCopy {display:flex;flex-direction:column;gap:4px;min-width:0}
+.menuTileCopy b {font-size:13px;font-weight:760;color:#243229}
+.menuTileCopy small {font-size:10px;line-height:1.45;color:#87938b;font-weight:500}
+.menuTileArrow {position:absolute;align-self:flex-end;color:#a3afa7}
+@media(min-width:760px) {.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.menuGrid .menuTile{min-height:145px;padding:19px!important}}
+@media(max-width:340px){.menuGrid{grid-template-columns:1fr}.menuGrid .menuTile{min-height:100px}}
