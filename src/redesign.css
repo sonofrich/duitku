@@ -395,3 +395,7 @@ html[data-theme='darkpro'] body .sheet {background:rgba(24,33,45,.94)!important;
 html[data-theme='gold'] body .sheet {background:rgba(255,251,241,.96)!important;color:#302719!important;border-color:rgba(147,111,43,.22)!important}
 html[data-theme='darkpro'] body .msg.assistant {background:rgba(117,214,173,.1)!important;color:#edf4f0!important}
 html[data-theme='gold'] body .msg.assistant {background:rgba(196,154,74,.12)!important;color:#302719!important}
+
+/* Keep the chosen wallpaper between the page background and app surfaces. */
+body.wp .wpbg {z-index:0!important;opacity:.2!important}
+#root,.app {position:relative;z-index:1;background:transparent!important}
