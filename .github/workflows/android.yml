@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   build:
@@ -21,6 +23,8 @@ jobs:
           npm config set registry https://registry.npmjs.org/
           rm -f package-lock.json
           for i in 1 2 3; do npm install --no-audit --no-fund && break || sleep 10; done
+      - name: TypeScript check
+        run: npm run typecheck
       - run: npm run build
       - run: npx cap add android
       - name: Izin notifikasi
