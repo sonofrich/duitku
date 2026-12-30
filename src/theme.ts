@@ -5,7 +5,7 @@ export type ThemeId = 'darkpro' | 'light' | 'gold';
 export const THEMES: { id: ThemeId; name: string; desc: string; swatch: string[] }[] = [
   { id: 'light', name: 'Terang', desc: 'Bersih & segar', swatch: ['#f5f7f5', '#167a58', '#ffffff'] },
   { id: 'darkpro', name: 'Gelap', desc: 'Nyaman di malam hari', swatch: ['#10151d', '#75d6ad', '#202a35'] },
-  { id: 'gold', name: 'Emas', desc: 'Hangat & elegan', swatch: ['#211b10', '#d6b15f', '#332a19'] },
+  { id: 'gold', name: 'Emas', desc: 'Hangat & elegan', swatch: ['#f6f0e3', '#9a7126', '#fffaf1'] },
 ];
 
 const norm = (value: string | null): ThemeId => {
