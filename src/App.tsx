@@ -60,7 +60,7 @@ function Lock({ onOk }: { onOk: () => void }) {
   );
 }
 
-const TABS = [['home', 'Beranda', 'home'], ['uang', 'Keuangan', 'wallet'], ['tugas', 'To Do', 'todo'], ['menu', 'Menu', 'menu']] as const;
+const TABS = [['home', 'Beranda', 'home'], ['uang', 'Keuangan', 'wallet'], ['tugas', 'Aktivitas', 'todo'], ['menu', 'Lainnya', 'menu']] as const;
 
 // Splash: tampil sekali per buka app sampai boot (DB init + DCA) selesai, lalu fade-out
 function Splash({ done, locked }: { done: boolean; locked: boolean }) {
@@ -111,6 +111,11 @@ export default function App() {
   return (
     <div className="app">
       <Splash done={booted} locked={false} />
+      <header className="brandbar">
+        <div className="brandmark">F</div>
+        <div className="brandcopy"><strong>FINTRA</strong><span>PERSONAL FINANCE</span></div>
+        <div className="brandstatus"><span className="statusdot" /> DATA TERSIMPAN LOKAL</div>
+      </header>
 
       <main>
         <Suspense fallback={<div className="loading">Memuat menu…</div>}>
@@ -119,7 +124,7 @@ export default function App() {
             : tab === 'dca' ? <Invest /> : tab === 'notes' ? <Notes /> : <AI />}
         </Suspense>
       </main>
-      <nav className="floatnav">{TABS.map(([k, l, ico]) => {
+      <nav className="floatnav" aria-label="Navigasi utama">{TABS.map(([k, l, ico]) => {
         const NI: any = ico === 'menu' ? LayoutGrid : (Ic as any)[ico];
         const on = k === 'menu' ? cfg || tab === 'menu' || MENU.some(m => m[0] === tab) : !cfg && tab === k;
         return <button key={k} className={on ? 'on' : ''} onClick={() => go(k)}><span className="nico"><NI size={19} strokeWidth={2.2} /></span><span className="nlab">{l}</span></button>;
