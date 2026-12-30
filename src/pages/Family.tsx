@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, Person, getKv, setKv } from '../db';
 import { today } from '../util';
+import YggTree from './YggTree';
 
 export default function Family() {
   const all = useLiveQuery(() => db.people.orderBy('name').toArray(), []) || [];
@@ -75,6 +76,7 @@ export default function Family() {
     const found = all.filter(x => `${x.name} ${x.nick}`.toLowerCase().includes(q.toLowerCase()));
     return (<>
       <header className="top"><h1>Keluarga</h1><span className="mute">{all.length} orang</span></header>
+      {get(me) && !q && <section className="card"><YggTree all={all} focus={get(me)!} onPick={setId} /></section>}
       <section className="card">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama atau panggilan" />
         {list(found)}
@@ -90,6 +92,7 @@ export default function Family() {
   return (<>
     <header className="top"><h1>{p.nick || p.name}</h1><button className="btn alt" onClick={() => setId(0)}>Kembali</button></header>
     {me > 0 && me !== id && <section className="card"><p>{path() || 'Belum tersambung ke lu.'}</p></section>}
+    <section className="card"><YggTree all={all} focus={p} onPick={i => { setId(i); setName(''); }} /></section>
     <section className="card form">
       <input key={'n' + id} defaultValue={p.name} aria-label="Nama" onBlur={e => e.target.value.trim() && save({ name: e.target.value.trim() })} />
       <input key={'k' + id} defaultValue={p.nick} placeholder="Panggilan" onBlur={e => save({ nick: e.target.value.trim() })} />
@@ -105,19 +108,6 @@ export default function Family() {
       <h2>Keluarga dekat</h2>
       {list([get(p.fatherId)], 'Ayah')}{list([get(p.motherId)], 'Ibu')}{list(spouses(id), 'Pasangan')}{list(kids(id), 'Anak')}
     </section>
-    {spouses(id).length > 0 && (
-      <section className="card form">
-        <h2 style={{ margin: '0 0 6px' }}>Putus pasangan</h2>
-        <div className="tag">Hapus hubungan pasangan saja — data orangnya tetap ada.</div>
-        {spouses(id).map(s => (
-          <button className="btn alt" key={s.id} onClick={async () => {
-            if (!window.confirm(`Putus hubungan pasangan dgn ${s.name}?`)) return;
-            await db.people.update(s.id!, { spouseIds: s.spouseIds.filter(x => x !== id) });
-            await save({ spouseIds: p.spouseIds.filter(x => x !== s.id) });
-          }}>Putus dgn {s.nick || s.name}</button>
-        ))}
-      </section>
-    )}
     <section className="card form">
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Nama anak atau pasangan" />
       <button className="btn" onClick={() => add('child')}>Tambah anak</button>
