@@ -1,0 +1,13 @@
+/* Lapisan rapi: permukaan solid, tanpa aurora & blur, warna tema tetap dipakai */
+:root,[data-theme]{--radius:14px;--shadow:0 1px 2px rgba(0,0,0,.08)}
+:root,[data-theme='light']{--bg:#f4f6f8;--sf:#fff}
+[data-theme='darkpro']{--sf:#141a27}
+[data-theme='gold']{--sf:#14110a}
+body::before,body::after{display:none}
+body{background:var(--bg)}
+.app *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.app .card,.app .stat{background:var(--sf);border:1px solid var(--line);box-shadow:var(--shadow)}
+.app .form{display:flex;flex-direction:column;gap:10px}
+.app .item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;padding:10px 0}
+.app .item:last-child{border-bottom:0}
+.app .item b{display:flex;align-items:center;gap:10px}

@@ -21,6 +21,7 @@ export interface Note {
   pinned: boolean;
   createdAt: string; updatedAt: string;
 }
+export interface Person { id?: number; name: string; nick: string; gender: 'L' | 'P'; fatherId?: number; motherId?: number; spouseIds: number[] }
 export interface Kv { key: string; value: any }
 
 class DB extends Dexie {
@@ -32,6 +33,7 @@ class DB extends Dexie {
   trades!: Table<Trade, number>;
   kv!: Table<Kv, string>;
   notes!: Table<Note, number>;
+  people!: Table<Person, number>;
   constructor() {
     super('duitku');
     this.version(2).stores({
@@ -42,9 +44,10 @@ class DB extends Dexie {
       accounts: '++id', txs: '++id,date,accountId,transferId', budgets: '++id', tasks: '++id,date',
       plans: '++id', trades: '++id,planId,symbol,date', kv: 'key', notes: '++id,kind,date,taskId'
     });
+    this.version(4).stores({ people: '++id,name' });
   }
 }
 export const db = new DB();
-export const TABLES = ['accounts', 'txs', 'budgets', 'tasks', 'plans', 'trades', 'notes'] as const;
+export const TABLES = ['accounts', 'txs', 'budgets', 'tasks', 'plans', 'trades', 'notes', 'people'] as const;
 export const getKv = async (key: string, def: any) => (await db.kv.get(key))?.value ?? def;
 export const setKv = (key: string, value: any) => db.kv.put({ key, value });

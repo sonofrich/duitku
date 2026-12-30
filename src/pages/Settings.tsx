@@ -35,7 +35,7 @@ export default function Settings() {
       const o = JSON.parse(await f.text());
       const all = [...TABLES, 'kv'] as any[];
       await db.transaction('rw', all.map(t => (db as any)[t]), async () => {
-        for (const t of all) { await (db as any)[t].clear(); if (o[t]?.length) await (db as any)[t].bulkAdd(o[t]); }
+        for (const t of all) { if (t === 'people' && !o[t]) continue; await (db as any)[t].clear(); if (o[t]?.length) await (db as any)[t].bulkAdd(o[t]); }
       });
       setMsg('Data dipulihkan.');
     } catch { setMsg('File backup tidak valid.'); }

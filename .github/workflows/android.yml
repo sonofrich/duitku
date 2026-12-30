@@ -26,6 +26,11 @@ jobs:
       - name: Izin notifikasi
         run: sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
+      - name: Kunci debug tetap
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore; else echo "::warning::DEBUG_KEYSTORE_BASE64 kosong, APK baru tidak bisa menimpa APK lama"; fi
       - name: Build APK debug
         working-directory: android
         run: ./gradlew assembleDebug

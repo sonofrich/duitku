@@ -5,7 +5,7 @@ import { parse, today, ymd } from '../util';
 import { cancel, schedule } from '../notif';
 import { Ic, Deco } from '../icons';
 
-const occurs = (t: Task, d: string) => {
+export const occurs = (t: Task, d: string) => {
   if (d < t.date) return false;
   if (t.repeat === 'none') return t.date === d;
   if (t.repeat === 'daily') return true;
@@ -15,7 +15,7 @@ const occurs = (t: Task, d: string) => {
   if (a.getDate() === b.getDate()) return true;
   return a.getDate() >= 29 && b.getDate() === new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate() && a.getDate() > b.getDate();
 };
-const isDone = (t: Task, d: string) => (t.repeat === 'none' ? t.done : t.doneOn.includes(d));
+export const isDone = (t: Task, d: string) => (t.repeat === 'none' ? t.done : t.doneOn.includes(d));
 const PRI = ['', 'Tinggi', 'Sedang', 'Rendah'];
 const PRI_C = ['', '#ef4444', '#f59e0b', '#22c55e'];
 
