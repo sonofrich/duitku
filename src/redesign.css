@@ -409,3 +409,21 @@ body.wp .wpbg {z-index:0!important;opacity:.2!important}
 @media(max-width:340px) {
   .themegrid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Contrast fixes for legacy summary labels and nested feature cards. */
+html[data-theme='light'] .qsTxt span {color:#738078!important;text-shadow:none!important}
+html[data-theme='darkpro'] .qsTxt span {color:#c2d1c8!important;text-shadow:none!important}
+html[data-theme='gold'] .qsTxt span {color:#75613a!important;text-shadow:none!important}
+html[data-theme='darkpro'] body main .watchCard,html[data-theme='darkpro'] body main .tdHero,
+html[data-theme='darkpro'] body main .qsNote,html[data-theme='darkpro'] body main .mottoBanner,
+html[data-theme='darkpro'] body main .wcard,html[data-theme='darkpro'] body main .dashHero,
+html[data-theme='darkpro'] body main .dashGreet {
+  background:rgba(31,41,54,.86)!important;border-color:rgba(210,230,218,.15)!important;color:#edf4f0!important;
+}
+html[data-theme='gold'] body main .watchCard,html[data-theme='gold'] body main .tdHero,
+html[data-theme='gold'] body main .qsNote,html[data-theme='gold'] body main .mottoBanner,
+html[data-theme='gold'] body main .wcard,html[data-theme='gold'] body main .dashHero,
+html[data-theme='gold'] body main .dashGreet {
+  background:rgba(255,251,241,.9)!important;border-color:rgba(147,111,43,.2)!important;color:#302719!important;
+}
