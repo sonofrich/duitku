@@ -97,6 +97,7 @@ export async function clearCustomWallpaper() {
 export function applyWallpaper(on: boolean) {
   localStorage.setItem('wp', on ? '1' : '0');
   if (!on) {
+    if (wallpaperUrl) { URL.revokeObjectURL(wallpaperUrl); wallpaperUrl = undefined; }
     document.querySelector('.wpbg')?.remove();
     document.body.classList.remove('wp');
     document.documentElement.classList.remove('wp');
