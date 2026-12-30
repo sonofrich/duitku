@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import Home from './pages/Home';
 import Menu, { MENU } from './pages/Menu';
-const Family = lazy(() => import('./pages/Family'));
 const Finance = lazy(() => import('./pages/Finance'));
 const Todo = lazy(() => import('./pages/Todo'));
 const Invest = lazy(() => import('./pages/Invest'));
@@ -11,7 +10,7 @@ const Notes = lazy(() => import('./pages/Notes'));
 
 // Preload semua chunk menu saat idle — cegah menu "kosong" saat klik cepat (chunk belum ter-load)
 function preloadPages() {
-  const warm = () => { import('./pages/Family'); import('./pages/Finance'); import('./pages/Todo'); import('./pages/Invest'); import('./pages/AI'); import('./pages/Settings'); import('./pages/Notes'); };
+  const warm = () => { import('./pages/Finance'); import('./pages/Todo'); import('./pages/Invest'); import('./pages/AI'); import('./pages/Settings'); import('./pages/Notes'); };
   if ('requestIdleCallback' in window) (window as any).requestIdleCallback(warm, { timeout: 3000 });
   else setTimeout(warm, 1200);
 }
@@ -20,7 +19,7 @@ import { db } from './db';
 import { runAll } from './dca';
 import { maybeAutoBackup } from './autobackup';
 import { Ic } from './icons';
-import { Users, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 
 // sama dgn Settings: salt + iterasi (kompatibel — PIN lama tanpa salt tidak valid, user set ulang PIN sekali)
 const sha = async (s: string) => {
@@ -61,7 +60,7 @@ function Lock({ onOk }: { onOk: () => void }) {
   );
 }
 
-const TABS = [['home', 'Beranda', 'home'], ['uang', 'Keuangan', 'wallet'], ['tugas', 'To Do', 'todo'], ['keluarga', 'Keluarga', 'family'], ['menu', 'Menu', 'menu']] as const;
+const TABS = [['home', 'Beranda', 'home'], ['uang', 'Keuangan', 'wallet'], ['tugas', 'To Do', 'todo'], ['menu', 'Menu', 'menu']] as const;
 
 // Splash: tampil sekali per buka app sampai boot (DB init + DCA) selesai, lalu fade-out
 function Splash({ done, locked }: { done: boolean; locked: boolean }) {
@@ -116,12 +115,12 @@ export default function App() {
       <main>
         <Suspense fallback={<div className="loading">Memuat menu…</div>}>
           {cfg ? <Settings /> : tab === 'home' ? <Home go={go} /> : tab === 'uang' ? <Finance />
-            : tab === 'tugas' ? <Todo go={go} /> : tab === 'keluarga' ? <Family /> : tab === 'menu' ? <Menu go={go} />
+            : tab === 'tugas' ? <Todo go={go} /> : tab === 'menu' ? <Menu go={go} />
             : tab === 'dca' ? <Invest /> : tab === 'notes' ? <Notes /> : <AI />}
         </Suspense>
       </main>
       <nav className="floatnav">{TABS.map(([k, l, ico]) => {
-        const NI: any = ico === 'family' ? Users : ico === 'menu' ? LayoutGrid : (Ic as any)[ico];
+        const NI: any = ico === 'menu' ? LayoutGrid : (Ic as any)[ico];
         const on = k === 'menu' ? cfg || tab === 'menu' || MENU.some(m => m[0] === tab) : !cfg && tab === k;
         return <button key={k} className={on ? 'on' : ''} onClick={() => go(k)}><span className="nico"><NI size={19} strokeWidth={2.2} /></span><span className="nlab">{l}</span></button>;
       })}
