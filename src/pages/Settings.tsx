@@ -38,6 +38,7 @@ export default function Settings() {
   const [wp, setWp] = useState(wallOn());
   const [pin, setPin] = useState('');
   const [msg, setMsg] = useState('');
+  const [wallMsg, setWallMsg] = useState('');
   const [theme, setT] = useState<ThemeId>(getTheme());
   const [bk, setBk] = useState<Awaited<ReturnType<typeof getAutoBackup>>>(null);
   const set = (p: Partial<typeof c>) => { const n = { ...c, ...p }; setC(n); saveCfg(n); };
@@ -47,9 +48,9 @@ export default function Settings() {
     try {
       await setCustomWallpaper(file);
       setWp(true);
-      setMsg('Wallpaper pribadi berhasil dipasang.');
+      setWallMsg('Wallpaper pribadi berhasil dipasang.');
     } catch (error: any) {
-      setMsg(error?.message || 'Wallpaper gagal dipasang.');
+      setWallMsg(error?.message || 'Wallpaper gagal dipasang.');
     }
   };
 
@@ -106,11 +107,12 @@ export default function Settings() {
             <input type="file" accept="image/*" onChange={e => { void chooseWallpaper(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
           </label>
           <button className="btn alt" type="button" onClick={async () => {
-            try { await clearCustomWallpaper(); setWp(true); setMsg('Wallpaper kembali ke bawaan.'); }
-            catch { setMsg('Tidak dapat menghapus wallpaper pribadi.'); }
+            try { await clearCustomWallpaper(); setWp(true); setWallMsg('Wallpaper kembali ke bawaan.'); }
+            catch { setWallMsg('Tidak dapat menghapus wallpaper pribadi.'); }
           }}>Gunakan wallpaper bawaan</button>
         </div>
         <div className="tag">Gambar dioptimalkan agar lebih ringan dan disimpan lokal di perangkat, bukan diunggah ke server.</div>
+        {wallMsg && <div className="pos" role="status">{wallMsg}</div>}
       </Sec>
 
       <Sec icon={<Ic.ai size={17} />} title="Asisten AI" desc="Chat, baca & ubah data app">
