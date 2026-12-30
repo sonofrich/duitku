@@ -399,3 +399,13 @@ html[data-theme='gold'] body .msg.assistant {background:rgba(196,154,74,.12)!imp
 /* Keep the chosen wallpaper between the page background and app surfaces. */
 body.wp .wpbg {z-index:0!important;opacity:.2!important}
 #root,.app {position:relative;z-index:1;background:transparent!important}
+
+/* Three theme swatches stay balanced on narrow Android screens. */
+.themegrid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.themegrid .themecard {min-width:0!important;padding:7px 6px!important}
+.themegrid .tprev {height:40px!important;border-radius:8px!important}
+.themegrid .tname {font-size:11px!important}
+.themegrid .tdesc {font-size:9px!important;line-height:1.2!important}
+@media(max-width:340px) {
+  .themegrid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
