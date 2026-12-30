@@ -232,6 +232,6 @@ html[data-time] .floatnav button.on,html[data-theme] .floatnav button.on {backgr
 .menuTileCopy {display:flex;flex-direction:column;gap:4px;min-width:0}
 .menuTileCopy b {font-size:13px;font-weight:760;color:#243229}
 .menuTileCopy small {font-size:10px;line-height:1.45;color:#87938b;font-weight:500}
-.menuTileArrow {position:absolute;align-self:flex-end;color:#a3afa7}
+.menuTileArrow {position:static;align-self:flex-end;margin-top:-27px;color:#a3afa7;flex:none}
 @media(min-width:760px) {.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.menuGrid .menuTile{min-height:145px;padding:19px!important}}
 @media(max-width:340px){.menuGrid{grid-template-columns:1fr}.menuGrid .menuTile{min-height:100px}}
