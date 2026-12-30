@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import Hud from './Hud';
 import { db } from '../db';
-import { idr, addDays, parse, today } from '../util';
+import { idr, today } from '../util';
 import { applyWallpaper, setTimeOfDay, wallOn } from '../theme';
 import { Ic, Deco } from '../icons';
 import { occurs, isDone } from './Todo';
@@ -45,7 +44,19 @@ export default function Home({ go }: { go: (t: string) => void }) {
 
   return (
     <>
-      <Hud go={go} />
+      {/* Greeting + jam simpel — karakter Jarvis & layar animasi dihapus dari beranda */}
+      <div className={'dashTop' + (skyDark ? ' night' : '')}>
+        <div className="dashGreet">
+          <div className="avatar"><Deco.avatar width={30} /><span className="crown"><Deco.crown width={16} /></span></div>
+          <div>
+            <b>{skyDark ? 'Selamat Malam' : 'Selamat Siang'}, Bos!</b>
+            <div className="motto">{skyDark ? 'Istirahat yang cukup, besok lanjut lagi.' : 'Semangat jalani harinya!'}</div>
+          </div>
+        </div>
+        <div className="clockBig">
+          <b>{new Date().toTimeString().slice(0, 5)}</b>
+        </div>
+      </div>
 
       <div className="quickSum">
         <button className="qsItem" onClick={() => quick('out')} title="Catat pengeluaran">
