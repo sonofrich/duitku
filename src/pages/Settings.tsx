@@ -3,7 +3,7 @@ import { db, TABLES } from '../db';
 import { loadCfg, saveCfg, Cfg } from '../ai';
 import { saveFile } from '../util';
 import { getAutoBackup, restoreAutoBackup } from '../autobackup';
-import { THEMES, getTheme, setTheme, applyWallpaper, wallOn, ThemeId } from '../theme';
+import { THEMES, getTheme, setTheme, applyWallpaper, wallOn, setCustomWallpaper, clearCustomWallpaper, ThemeId } from '../theme';
 import { Ic, Deco } from '../icons';
 
 // PIN: salt acak + 50k iterasi SHA-256 (stretching ringan, cukup utk PIN 4-6 digit lokal)
@@ -42,6 +42,16 @@ export default function Settings() {
   const [bk, setBk] = useState<Awaited<ReturnType<typeof getAutoBackup>>>(null);
   const set = (p: Partial<typeof c>) => { const n = { ...c, ...p }; setC(n); saveCfg(n); };
   const pick = (t: ThemeId) => { setTheme(t); setT(t); };
+  const chooseWallpaper = async (file?: File) => {
+    if (!file) return;
+    try {
+      await setCustomWallpaper(file);
+      setWp(true);
+      setMsg('Wallpaper pribadi berhasil dipasang.');
+    } catch (error: any) {
+      setMsg(error?.message || 'Wallpaper gagal dipasang.');
+    }
+  };
 
   const backup = async () => {
     const o: any = {};
@@ -89,7 +99,18 @@ export default function Settings() {
         </div>
         <input inputMode="numeric" value={c.tzOffset ?? ''} onChange={e => set({ tzOffset: e.target.value === '' ? undefined : +e.target.value })} placeholder="Offset zona waktu menit (420 = WIB)" />
         <div className="tag">Cuaca open-meteo (gratis). Cari lat/long di latlong.net — Jakarta -6.2/106.8, Denpasar -8.65/115.22.</div>
-        <Toggle on={wp} onChange={v => { setWp(v); applyWallpaper(v); }} label="Wallpaper anime (siang/malam otomatis)" />
+        <Toggle on={wp} onChange={v => { setWp(v); applyWallpaper(v); }} label="Tampilkan wallpaper" />
+        <div className="wallpaperActions">
+          <label className="btn alt wallpaperPick">
+            <span>Pilih wallpaper dari perangkat</span>
+            <input type="file" accept="image/*" onChange={e => { void chooseWallpaper(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
+          </label>
+          <button className="btn alt" type="button" onClick={async () => {
+            try { await clearCustomWallpaper(); setWp(true); setMsg('Wallpaper kembali ke bawaan.'); }
+            catch { setMsg('Tidak dapat menghapus wallpaper pribadi.'); }
+          }}>Gunakan wallpaper bawaan</button>
+        </div>
+        <div className="tag">Gambar dioptimalkan agar lebih ringan dan disimpan lokal di perangkat, bukan diunggah ke server.</div>
       </Sec>
 
       <Sec icon={<Ic.ai size={17} />} title="Asisten AI" desc="Chat, baca & ubah data app">
