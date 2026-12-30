@@ -14,6 +14,24 @@ const sha = async (s: string) => {
   return [...data].map(b => b.toString(16).padStart(2, '0')).join('');
 };
 
+// Sec & Toggle DI LUAR komponen Settings — kalau di dalam, remount tiap set() → input kehilangan fokus (keyboard HP nutup).
+const Sec = ({ icon, title, desc, children }: { icon: any; title: string; desc?: string; children: any }) => (
+  <section className="setSec">
+    <div className="setHead">
+      <span className="setIco">{icon}</span>
+      <div><b>{title}</b>{desc && <span>{desc}</span>}</div>
+    </div>
+    {children}
+  </section>
+);
+
+const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
+  <button className={'setToggle' + (on ? ' on' : '')} onClick={() => onChange(!on)}>
+    <span>{label}</span>
+    <span className="tknob" />
+  </button>
+);
+
 // Settings rapi: section berkelompok dengan ikon + deskripsi
 export default function Settings() {
   const [c, setC] = useState<Cfg>(loadCfg());
@@ -45,22 +63,6 @@ export default function Settings() {
 
   useEffect(() => { getAutoBackup().then(setBk); }, []);
 
-  const Sec = ({ icon, title, desc, children }: { icon: any; title: string; desc?: string; children: any }) => (
-    <section className="setSec">
-      <div className="setHead">
-        <span className="setIco">{icon}</span>
-        <div><b>{title}</b>{desc && <span>{desc}</span>}</div>
-      </div>
-      {children}
-    </section>
-  );
-
-  const Toggle = ({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
-    <button className={'setToggle' + (on ? ' on' : '')} onClick={() => onChange(!on)}>
-      <span>{label}</span>
-      <span className="tknob" />
-    </button>
-  );
 
   return (
     <>

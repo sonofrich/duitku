@@ -571,8 +571,9 @@ html[data-time='night'] .qaBtn{background:linear-gradient(160deg,rgba(30,27,75,.
 .dayGroup .row{border-top:none}
 .sheetBk{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);z-index:90;animation:fadein .18s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-/* Card input: muncul di TENGAH layar sebagai kartu mengapung 3D */
-.sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:480px;max-height:calc(100dvh - 90px);overflow:auto;z-index:91;
+/* Bottom-sheet: nempel bawah biar gak ketimpa/tabrakan keyboard HP.
+   Dulu top:50% + translate: saat keyboard muncul viewport resize → sheet geser & input blur (keyboard nutup sendiri). */
+.sheet{position:fixed;left:50%;bottom:0;top:auto;transform:translateX(-50%);width:calc(100% - 32px);max-width:480px;max-height:calc(100dvh - 90px);overflow:auto;z-index:91;
   background:linear-gradient(160deg,var(--glass-hi),var(--glass-lo) 40%),var(--sf);
   backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
   border-radius:var(--radius);border:1px solid var(--line);
@@ -583,7 +584,7 @@ html[data-time='night'] .qaBtn{background:linear-gradient(160deg,rgba(30,27,75,.
 .sheet::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.06) 12%, rgba(255,255,255,0) 28%, rgba(0,0,0,.14) 94%, rgba(0,0,0,.26) 100%)}
 .sheet > *{position:relative;z-index:1}
-@keyframes popin{from{transform:translate(-50%,-46%) scale(.94);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes popin{from{transform:translate(-50%,24px) scale(.97);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
 .sheetBar{display:none}
 .sheet h2{margin-bottom:2px}
 .sheetBar{width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);margin:2px auto 6px}
