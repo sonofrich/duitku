@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 
-export type ThemeId = 'darkpro' | 'light' | 'gold' | 'cyber';
+export type ThemeId = 'darkpro' | 'light';
 
 export const THEMES: { id: ThemeId; name: string; desc: string; swatch: string[] }[] = [
-  { id: 'darkpro', name: 'Modern Dark Pro', desc: 'Tech & futuristik', swatch: ['#0b0f1a', '#3b82f6', '#22c55e'] },
-  { id: 'light', name: 'Clean Light', desc: 'Simple & segar', swatch: ['#ffffff', '#2563eb', '#16a34a'] },
-  { id: 'gold', name: 'Premium Gold', desc: 'Elegan & mewah', swatch: ['#050505', '#d4af37', '#22c55e'] },
-  { id: 'cyber', name: 'Cyber Finance', desc: 'Gaya gaming neon', swatch: ['#0d0221', '#a855f7', '#e879f9'] },
+  { id: 'darkpro', name: 'Gelap (Jarvis)', desc: 'Futuristik, enak dimata', swatch: ['#0b0f1a', '#3b82f6', '#22c55e'] },
+  { id: 'light', name: 'Terang', desc: 'Simple & segar', swatch: ['#ffffff', '#2563eb', '#16a34a'] },
 ];
 
-export const getTheme = (): ThemeId => {
-  const t = localStorage.getItem('theme') as ThemeId | null;
-  return t && THEMES.some(x => x.id === t) ? t : 'light';
-};
+// migrasi tema lama: gold/cyber → darkpro
+const norm = (t: string | null): ThemeId =>
+  t === 'light' ? 'light' : t === 'darkpro' ? 'darkpro' : t ? 'darkpro' : 'light';
+
+export const getTheme = (): ThemeId => norm(localStorage.getItem('theme'));
 // setTheme + event agar halaman yang sudah terbuka ikut berubah
 export const setTheme = (t: ThemeId) => {
   localStorage.setItem('theme', t);

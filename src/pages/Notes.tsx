@@ -4,9 +4,10 @@ import { db, Note, Task } from '../db';
 import { parse, today } from '../util';
 import { Ic, Deco } from '../icons';
 
-// Notes FINTRA — terinspirasi Joplin (57k★: notebook terpisah + catatan tertanggal)
-// dan Standard Notes (6.7k★: vault utk sandi/key/API key yang tersembunyi).
-// Dua tab terpisah: Catatan Umum & Notes To Do (per tugas/jadwal).
+// Notes FINTRA — dua tab: Catatan Umum & Rahasia (terenkripsi).
+// Catatan tugas/jadwal tetap ada (kind 'tugas') tapi diakses dari To Do (tombol pena),
+// nggak lewat menu sini — biar menu Catatan simpel.
+// Saat tab aktif masih punya notes 'tugas', tampilin juga biar datanya gak hilang.
 
 // ── Enkripsi secret notes: AES-GCM ──
 // Prefer PIN session (diset saat unlock di App.tsx) → benar-benar terikat PIN user.
@@ -58,17 +59,17 @@ const taskTitle = (id?: number, tasks?: Task[]) => tasks?.find(t => t.id === id)
 export default function Notes() {
   const notes = useLiveQuery(() => db.notes.toArray(), []) || [];
   const tasks = useLiveQuery(() => db.tasks.toArray(), []) || [];
-  const [tab, setTab] = useState<'umum' | 'tugas'>('umum');
+  const [tab, setTab] = useState<'umum' | 'rahasia'>('umum');
   const [q, setQ] = useState('');
   const [sheet, setSheet] = useState(false);
   const [reveal, setReveal] = useState<Set<number>>(new Set());
   const [f, setF] = useState({ title: '', body: '', secret: false, date: today(), taskId: 0 });
 
-  // Integrasi To Do: tombol pena di tugas → buka sheet notes tugas langsung terisi
+  // Integrasi To Do: tombol pena di tugas → buka sheet notes tugas langsung terisi.
+  // kind tetap 'tugas' walau tab menu sekarang umum/rahasia.
   useEffect(() => {
     const h = (e: any) => {
       const { taskId, date, title } = e.detail || {};
-      setTab('tugas');
       setEditing(null); // jangan sampai menimpa catatan lama yang lagi diedit
       setF({ title: 'Catatan: ' + (title || ''), body: '', secret: false, date: date || today(), taskId: taskId || 0 });
       setSheet(true);
@@ -89,7 +90,7 @@ export default function Notes() {
     return () => { on = false; };
   }, [notes]);
   const list = useMemo(() => notes
-    .filter(n => n.kind === tab)
+    .filter(n => tab === 'rahasia' ? n.secret : !n.secret && n.kind !== 'tugas')
     .filter(n => { if (!q) return true; const hay = (n.title + ' ' + (n.secret ? (plainMap[n.id!] || '') : n.body)).toLowerCase(); return hay.includes(q.toLowerCase()); })
     .sort((a, b) => +b.pinned - +a.pinned || b.updatedAt.localeCompare(a.updatedAt)), [notes, tab, q, plainMap]);
 
@@ -97,8 +98,10 @@ export default function Notes() {
     if (!f.title.trim() && !f.body.trim()) return;
     const now = new Date().toISOString();
     const body = f.secret ? await encBody(f.body) : f.body;
+    // kind: ikut taskId (notes tugas) kalau ada, kalau nggak 'umum'
+    const kind = f.taskId ? 'tugas' as const : 'umum' as const;
     await db.notes.add({
-      title: f.title.trim() || f.body.slice(0, 30), body, kind: tab,
+      title: f.title.trim() || f.body.slice(0, 30), body, kind,
       secret: f.secret, date: f.date, taskId: f.taskId || undefined, pinned: false,
       createdAt: now, updatedAt: now,
     });
@@ -112,7 +115,6 @@ export default function Notes() {
   const [editing, setEditing] = useState<Note | null>(null);
   const startEdit = async (n: Note) => {
     const body = n.secret ? await decBody(n.body) : n.body;
-    setTab(n.kind); // edit harus di tab sesuai kind — kalau tidak, save masuk tab salah
     setEditing(n); setF({ title: n.title, body, secret: n.secret, date: n.date, taskId: n.taskId || 0 });
     setSheet(true);
   };
@@ -128,10 +130,10 @@ export default function Notes() {
 
   return (
     <>
-      {/* Segmented: Umum / Notes To Do */}
+      {/* Segmented: Catatan Umum / Rahasia */}
       <div className="modeSeg">
         <button className={tab === 'umum' ? 'on' : ''} onClick={() => setTab('umum')}><Deco.memo width={15} style={{ verticalAlign: '-2px' }} /> Catatan Umum</button>
-        <button className={tab === 'tugas' ? 'on' : ''} onClick={() => setTab('tugas')}><Ic.todo size={15} style={{ verticalAlign: '-2px' }} /> Notes To Do</button>
+        <button className={tab === 'rahasia' ? 'on' : ''} onClick={() => setTab('rahasia')}><Deco.pin width={15} style={{ verticalAlign: '-2px' }} /> Rahasia</button>
       </div>
 
       <section>
@@ -139,10 +141,10 @@ export default function Notes() {
         {list.length === 0 && (
           <div className="ivEmpty">
             <div className="ivEmptyIco"><Deco.memo width={40} /></div>
-            <b>{tab === 'umum' ? 'Belum ada catatan umum' : 'Belum ada notes tugas'}</b>
+            <b>{tab === 'umum' ? 'Belum ada catatan umum' : 'Belum ada catatan rahasia'}</b>
             <span>{tab === 'umum'
-              ? 'Simpan sandi, key wallet, API key, atau catatan biasa di sini. Ketuk tombol + untuk mulai.'
-              : 'Catatan yang nempel ke jadwal/tugas harian. Pilih tugas & tanggalnya, biar gampang diinget pas jadwalnya.'}</span>
+              ? 'Catatan biasa, ide, atau apa aja. Ketuk tombol + untuk mulai.'
+              : 'Simpan sandi, key wallet, API key — disembunyikan & terenkripsi, ketuk untuk lihat.'}</span>
           </div>
         )}
         {list.map(n => <NoteCard key={n.id} n={n} tref={n.kind === 'tugas' ? (taskTitle(n.taskId, tasks) || 'Tugas (sudah dihapus)') : ''} hidden={n.secret && !reveal.has(n.id!)} onReveal={toggleReveal} onPin={togglePin} onDel={del} onEdit={startEdit} />)}
@@ -155,13 +157,13 @@ export default function Notes() {
           <div className="sheet">
             <div className="sheetBar" />
             <div className="row" style={{ border: 0 }}>
-            <h2 style={{ margin: 0 }}>{editing ? 'Edit catatan' : tab === 'umum' ? 'Catatan umum baru' : 'Notes tugas baru'}</h2>
+            <h2 style={{ margin: 0 }}>{editing ? 'Edit catatan' : f.taskId ? 'Notes tugas' : tab === 'umum' ? 'Catatan umum baru' : 'Catatan rahasia baru'}</h2>
             <button className="icobtn" onClick={() => setSheet(false)} aria-label="Tutup"><Ic.x size={18} /></button>
           </div>
             <form onSubmit={e => { e.preventDefault(); saveEdit(); }} style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
               <input placeholder="Judul (mis. Seed phrase wallet / Tugas Matematika)" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
-              <textarea rows={4} placeholder={tab === 'umum' ? 'Isi catatan… (sandi, key, apa aja)' : 'Catatan harian untuk jadwal/tugas ini…'} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} />
-              {tab === 'tugas' && (
+              <textarea rows={4} placeholder={f.taskId ? 'Catatan harian untuk jadwal/tugas ini…' : tab === 'umum' ? 'Isi catatan…' : 'Sandi, key, atau catatan rahasia…'} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} />
+              {f.taskId ? (
                 <>
                   <select value={f.taskId} onChange={e => setF({ ...f, taskId: +e.target.value })}>
                     <option value={0}>Pilih tugas/jadwal…</option>
@@ -170,8 +172,7 @@ export default function Notes() {
                   <input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} />
                   <div className="tag">Catatan disimpan pertanggal — muncul saat jadwal tersebut, biar gak lupa.</div>
                 </>
-              )}
-              {tab === 'umum' && (
+              ) : (
                 <label className="ntSecretRow">
                   <input type="checkbox" checked={f.secret} onChange={e => setF({ ...f, secret: e.target.checked })} />
                   <span>🔒 Simpan sebagai rahasia (disembunyikan, ketuk untuk lihat)</span>

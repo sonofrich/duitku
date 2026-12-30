@@ -18,6 +18,7 @@ function preloadPages() {
 preloadPages();
 import { db } from './db';
 import { runAll } from './dca';
+import { maybeAutoBackup } from './autobackup';
 import { Ic } from './icons';
 import { Users, LayoutGrid } from 'lucide-react';
 
@@ -97,9 +98,10 @@ export default function App() {
     (async () => {
       if ((await db.accounts.count()) === 0) await db.accounts.add({ name: 'Tunai', balance0: 0 });
       try { const r = await runAll(); if (r && r !== 'Sudah terbaru.') console.log('[DCA]', r); } catch (e) { console.warn('[DCA] auto-run gagal:', e); }
+      maybeAutoBackup().then(s => { if (s) console.log('[Backup] snapshot mingguan tersimpan', s.at); });
     })();
     // jalankan ulang tiap 6 jam selama app terbuka — cleanup benar dikembalikan ke React
-    const iv = setInterval(async () => { try { await runAll(); } catch { /* offline */ } }, 6 * 60 * 60 * 1000);
+    const iv = setInterval(async () => { try { await runAll(); await maybeAutoBackup(); } catch { /* offline */ } }, 6 * 60 * 60 * 1000);
     setBooted(true);
     return () => clearInterval(iv);
   }, []);

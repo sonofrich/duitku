@@ -105,6 +105,19 @@ export default function Family() {
       <h2>Keluarga dekat</h2>
       {list([get(p.fatherId)], 'Ayah')}{list([get(p.motherId)], 'Ibu')}{list(spouses(id), 'Pasangan')}{list(kids(id), 'Anak')}
     </section>
+    {spouses(id).length > 0 && (
+      <section className="card form">
+        <h2 style={{ margin: '0 0 6px' }}>Putus pasangan</h2>
+        <div className="tag">Hapus hubungan pasangan saja — data orangnya tetap ada.</div>
+        {spouses(id).map(s => (
+          <button className="btn alt" key={s.id} onClick={async () => {
+            if (!window.confirm(`Putus hubungan pasangan dgn ${s.name}?`)) return;
+            await db.people.update(s.id!, { spouseIds: s.spouseIds.filter(x => x !== id) });
+            await save({ spouseIds: p.spouseIds.filter(x => x !== s.id) });
+          }}>Putus dgn {s.nick || s.name}</button>
+        ))}
+      </section>
+    )}
     <section className="card form">
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Nama anak atau pasangan" />
       <button className="btn" onClick={() => add('child')}>Tambah anak</button>

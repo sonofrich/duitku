@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { db, TABLES } from '../db';
 import { loadCfg, saveCfg, Cfg } from '../ai';
 import { saveFile } from '../util';
+import { getAutoBackup, restoreAutoBackup } from '../autobackup';
 import { THEMES, getTheme, setTheme, applyWallpaper, wallOn, ThemeId } from '../theme';
 import { Ic, Deco } from '../icons';
 
@@ -20,6 +21,7 @@ export default function Settings() {
   const [pin, setPin] = useState('');
   const [msg, setMsg] = useState('');
   const [theme, setT] = useState<ThemeId>(getTheme());
+  const [bk, setBk] = useState<Awaited<ReturnType<typeof getAutoBackup>>>(null);
   const set = (p: Partial<typeof c>) => { const n = { ...c, ...p }; setC(n); saveCfg(n); };
   const pick = (t: ThemeId) => { setTheme(t); setT(t); };
 
@@ -40,6 +42,8 @@ export default function Settings() {
       setMsg('Data dipulihkan.');
     } catch { setMsg('File backup tidak valid.'); }
   };
+
+  useEffect(() => { getAutoBackup().then(setBk); }, []);
 
   const Sec = ({ icon, title, desc, children }: { icon: any; title: string; desc?: string; children: any }) => (
     <section className="setSec">
@@ -122,6 +126,21 @@ export default function Settings() {
         </div>
         <div className="tag">Memulihkan mengganti semua data saat ini (termasuk catatan). API key tidak ikut di-backup.</div>
         {msg && <div className="pos">{msg}</div>}
+      </Sec>
+
+      <Sec icon={<Ic.star size={17} />} title="Backup otomatis" desc="Snapshot mingguan, tersimpan di perangkat">
+        <div className="tag">
+          {bk
+            ? `Snapshot terakhir: ${new Date(bk.at).toLocaleString('id-ID')} · ${Object.values(bk.data).reduce((s: number, a: any[]) => s + a.length, 0)} data.`
+            : 'Belum ada snapshot — dibuat otomatis saat app dibuka (sekali per minggu).'}
+        </div>
+        <div className="g2">
+          <button className="btn alt" disabled={!bk} onClick={async () => {
+            if (!bk || !confirm('Pulihkan snapshot otomatis akan MENGGANTI data saat ini dgn data per ' + new Date(bk!.at).toLocaleString('id-ID') + '. Lanjut?')) return;
+            setMsg((await restoreAutoBackup()) ? 'Data dipulihkan dari snapshot otomatis.' : 'Snapshot tidak ditemukan.');
+          }}>Pulihkan snapshot</button>
+          <button className="btn alt" disabled={!bk} onClick={() => bk && saveFile(`duitku-autobackup-${bk.at.slice(0, 10)}.json`, JSON.stringify(bk))}>Unduh snapshot</button>
+        </div>
       </Sec>
     </>
   );

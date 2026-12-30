@@ -102,61 +102,28 @@ export default function Finance() {
   filtered.slice(0, 60).forEach(t => ((byDay[t.date] = byDay[t.date] || []).push(t)));
   const monthsAvail = [...new Set(txs.map(t => t.date.slice(0, 7)))].sort().reverse();
 
-  const Sheet = () => !sheet ? null : (
-    <>
-      <div className="sheetBk" onClick={() => setSheet('')} />
-      <div className="sheet">
-        <div className="sheetBar" />
-        {['in', 'out', 'tf', 'acc', 'budget'].includes(sheet) && (
-          <>
-            <div className="row" style={{ border: 0 }}>
-              <h2 style={{ margin: 0 }}>{sheet === 'in' ? 'Pemasukan' : sheet === 'out' ? 'Pengeluaran' : sheet === 'tf' ? 'Transfer' : sheet === 'acc' ? 'Rekening baru' : 'Anggaran baru'}</h2>
-              <button className="icobtn" onClick={() => setSheet('')} aria-label="Tutup"><Ic.x size={18} /></button>
-            </div>
-            {sheet === 'acc' ? (
-              <>
-                <input placeholder="Nama rekening" value={acc.name} onChange={e => setAcc({ ...acc, name: e.target.value })} />
-                <input placeholder="Saldo awal" inputMode="numeric" value={acc.balance0} onChange={e => setAcc({ ...acc, balance0: e.target.value })} />
-                <button className="btn" onClick={async () => { if (acc.name) { await db.accounts.add({ name: acc.name, balance0: num(acc.balance0) }); setAcc({ name: '', balance0: '' }); setSheet(''); } }}>Simpan rekening</button>
-              </>
-            ) : sheet === 'budget' ? (
-              <>
-                <select value={bd.category} onChange={e => setBd({ ...bd, category: e.target.value })}>{OUT.map(c => <option key={c}>{c}</option>)}</select>
-                <input placeholder="Batas (Rp)" inputMode="numeric" value={bd.limit} onChange={e => setBd({ ...bd, limit: e.target.value })} />
-                <button className="btn" onClick={async () => { if (num(bd.limit)) { const ex = budgets.find(b => b.category === bd.category); if (ex) await db.budgets.update(ex.id!, { limit: num(bd.limit) }); else await db.budgets.add({ category: bd.category, limit: num(bd.limit) }); setBd({ ...bd, limit: '' }); setSheet(''); } }}>Simpan anggaran</button>
-              </>
-            ) : (
-              <>
-                <input placeholder="Jumlah (Rp)" inputMode="numeric" autoFocus value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} />
-                <input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} />
-                {sheet !== 'tf' && (
-                  <div className="chipWrap">
-                    {(sheet === 'in' ? IN : OUT).map(c => (
-                      <button key={c} className={'chip' + (f.category === c ? ' on' : '')} onClick={() => setF({ ...f, category: c })}>
-                        {CAT_ICON[c] && <Icon icon={CAT_ICON[c]} width={14} />} {c}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <div className="g2">
-                  <select value={f.accountId} onChange={e => setF({ ...f, accountId: +e.target.value })}>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-                  {sheet === 'tf' && <select value={f.toId} onChange={e => setF({ ...f, toId: +e.target.value })}>{accounts.map(a => <option key={a.id} value={a.id}>ke {a.name}</option>)}</select>}
-                </div>
-                <input placeholder="Catatan" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
-                <button className="btn" onClick={() => add(sheet)}>Simpan transaksi</button>
-              </>
-            )}
-          </>
-        )}
+// Sheet didefinisikan DI LUAR komponen Finance — kalau di dalam, <Sheet /> remount
+// tiap ketik (fungsi baru tiap render) → input kehilangan fokus keyboard di HP.
+function Sheet({ sheet, close, children }: { sheet: string; close: () => void; children: any }) {
+  if (!sheet) return null;
+  return (<>
+    <div className="sheetBk" onClick={close} />
+    <div className="sheet">
+      <div className="sheetBar" />
+      <div className="row" style={{ border: 0 }}>
+        <h2 style={{ margin: 0 }}>{sheet === 'in' ? 'Pemasukan' : sheet === 'out' ? 'Pengeluaran' : sheet === 'tf' ? 'Transfer' : sheet === 'acc' ? 'Rekening baru' : 'Anggaran baru'}</h2>
+        <button className="icobtn" onClick={close} aria-label="Tutup"><Ic.x size={18} /></button>
       </div>
-    </>
-  );
+      {children}
+    </div>
+  </>);
+}
 
   const [Icon, setIcon] = useState<any>(null);
   useEffect(() => { import('@iconify/react').then(m => setIcon(() => m.Icon)); }, []);
 
   const IconWrap = ({ N }: { N: any }) => <N size={20} strokeWidth={2.2} />;
-  const QA = ({ t, label, color, icon }: { t: 'in' | 'out' | 'tf' | 'acc'; label: string; color: string; icon: any }) => (
+  const QA = ({ t, label, color, icon }: { t: 'in' | 'out' | 'tf' | 'acc' | 'budget'; label: string; color: string; icon: any }) => (
     <button className="qaBtn" onClick={() => { setSheet(t); setF(x => ({ ...x, category: t === 'in' ? IN[0] : OUT[0] })); }}>
       <span className="qaIco" style={{ background: color + '22', color }}><IconWrap N={icon} /></span>
       <span>{label}</span>
@@ -165,26 +132,20 @@ export default function Finance() {
 
   return (
     <>
-      {/* Kartu saldo ala Ivy: total + in/out bulan ini */}
+      {/* Saldo + Net Worth: satu kartu */}
       <section className="ivBalance">
-        <div className="ivLabel">Total Saldo</div>
-        <div className="ivTotal">{idr(total)}</div>
-        <div className="ivRow">
-          <span className="pos"><Ic.down size={13} strokeWidth={2.6} /> Masuk bulan ini {idr(mIn)}</span>
-          <span className="neg"><Ic.up size={13} strokeWidth={2.6} /> Keluar bulan ini {idr(mOut)}</span>
-        </div>
-        {overBudget > 0 && <div className="ivWarn">⚠ {overBudget} anggaran terlampaui</div>}
-      </section>
-
-      {/* Net Worth Tracker: kas + portofolio */}
-      <section className="ivBalance" style={{ paddingTop: 14 }}>
-        <div className="ivLabel">Net Worth (Kas + Portofolio)</div>
+        <div className="ivLabel">Saldo & Net Worth</div>
         <div className="ivTotal">{idr(netWorth)}</div>
+        <div className="ivRow">
+          <span className="pos"><Ic.down size={13} strokeWidth={2.6} /> Masuk {idr(mIn)}</span>
+          <span className="neg"><Ic.up size={13} strokeWidth={2.6} /> Keluar {idr(mOut)}</span>
+        </div>
         <div className="ivRow">
           <span className="mute">Kas {idr(total)}</span>
           <span className="mute">Portofolio {idr(pfVal)}</span>
         </div>
-        <div className="tag" style={{ textAlign: 'center' }}>Kekayaan bersih = saldo semua rekening + nilai investasi kini</div>
+        {overBudget > 0 && <div className="ivWarn">⚠ {overBudget} anggaran terlampaui</div>}
+        <div className="tag" style={{ textAlign: 'center' }}>Net worth = saldo semua rekening + nilai investasi kini</div>
       </section>
 
       {/* Quick actions ala Ivy Wallet */}
@@ -193,6 +154,7 @@ export default function Finance() {
         <QA t="in" label="Masuk" color="#22c55e" icon={Ic.plus} />
         <QA t="tf" label="Transfer" color="#3b82f6" icon={Ic.arrow} />
         <QA t="acc" label="Rekening" color="#a855f7" icon={Ic.wallet} />
+        <QA t="budget" label="Anggaran" color="#f59e0b" icon={Ic.invest} />
       </div>
 
       <section>
@@ -207,7 +169,7 @@ export default function Finance() {
 
       <section>
         <h2>Anggaran bulanan</h2>
-        {budgets.length === 0 && <div className="mute">Belum ada anggaran. Ketuk tombol anggaran di quick actions.</div>}
+        {budgets.length === 0 && <div className="mute">Belum ada anggaran. Ketuk tombol Anggaran di quick actions di atas.</div>}
         {budgets.map(b => {
           const s = spent[b.category] || 0, p = Math.min(100, (s / b.limit) * 100);
           return (
@@ -309,7 +271,43 @@ export default function Finance() {
 
       {/* FAB tambah cepat */}
       <button className="fab" onClick={() => { setSheet('out'); setF(x => ({ ...x, category: OUT[0] })); }} aria-label="Catat transaksi"><Ic.plus size={24} strokeWidth={2.5} /></button>
-      <Sheet />
+
+      {/* Sheet catat transaksi / rekening / anggaran — komponen stabil, input gak kehilangan fokus */}
+      <Sheet sheet={sheet} close={() => setSheet('')}>
+        {sheet === 'acc' ? (
+          <>
+            <input placeholder="Nama rekening" value={acc.name} onChange={e => setAcc({ ...acc, name: e.target.value })} />
+            <input placeholder="Saldo awal" inputMode="numeric" value={acc.balance0} onChange={e => setAcc({ ...acc, balance0: e.target.value })} />
+            <button className="btn" onClick={async () => { if (acc.name) { await db.accounts.add({ name: acc.name, balance0: num(acc.balance0) }); setAcc({ name: '', balance0: '' }); setSheet(''); } }}>Simpan rekening</button>
+          </>
+        ) : sheet === 'budget' ? (
+          <>
+            <select value={bd.category} onChange={e => setBd({ ...bd, category: e.target.value })}>{OUT.map(c => <option key={c}>{c}</option>)}</select>
+            <input placeholder="Batas (Rp)" inputMode="numeric" value={bd.limit} onChange={e => setBd({ ...bd, limit: e.target.value })} />
+            <button className="btn" onClick={async () => { if (num(bd.limit)) { const ex = budgets.find(b => b.category === bd.category); if (ex) await db.budgets.update(ex.id!, { limit: num(bd.limit) }); else await db.budgets.add({ category: bd.category, limit: num(bd.limit) }); setBd({ ...bd, limit: '' }); setSheet(''); } }}>Simpan anggaran</button>
+          </>
+        ) : (
+          <>
+            <input placeholder="Jumlah (Rp)" inputMode="numeric" autoFocus value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} />
+            <input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} />
+            {sheet !== 'tf' && (
+              <div className="chipWrap">
+                {(sheet === 'in' ? IN : OUT).map(c => (
+                  <button key={c} className={'chip' + (f.category === c ? ' on' : '')} onClick={() => setF({ ...f, category: c })}>
+                    {CAT_ICON[c] && Icon ? <Icon icon={CAT_ICON[c]} width={14} /> : null} {c}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="g2">
+              <select value={f.accountId} onChange={e => setF({ ...f, accountId: +e.target.value })}>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+              {sheet === 'tf' && <select value={f.toId} onChange={e => setF({ ...f, toId: +e.target.value })}>{accounts.map(a => <option key={a.id} value={a.id}>ke {a.name}</option>)}</select>}
+            </div>
+            <input placeholder="Catatan" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
+            <button className="btn" onClick={() => add(sheet)}>Simpan transaksi</button>
+          </>
+        )}
+      </Sheet>
     </>
   );
 }
